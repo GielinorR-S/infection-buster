@@ -1,0 +1,12 @@
+{
+  "name": "infection-buster/php",
+  "description": "Portable PHP malware scanner and cleaner for shared hosting.",
+  "type": "project",
+  "license": "MIT",
+  "require": {},
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}

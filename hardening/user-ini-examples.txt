@@ -1,0 +1,10 @@
+; Place a .user.ini at the web app root to harden the web UI context
+; CLI scans via SSH are unaffected by these settings
+
+disable_functions = exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec
+expose_php = Off
+session.cookie_httponly = 1
+session.use_strict_mode = 1
+
+; Optional: restrict open_basedir (CAUTION: can break apps if misconfigured)
+; open_basedir = /home/USER/public_html/:/tmp/

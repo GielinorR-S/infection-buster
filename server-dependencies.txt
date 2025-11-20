@@ -1,0 +1,54 @@
+Infection Buster - Server Dependencies and Recommendations
+
+Primary runtime
+- PHP 7.4+ (PHP 8.x recommended)
+- Web server: Apache/Nginx (Apache with mod_rewrite recommended for .htaccess rules)
+
+Required PHP features (usually built-in)
+- JSON (ext-json)
+- PCRE (regex)
+- SPL, Filesystem, Phar (Phar may be disabled by host policies)
+
+Recommended PHP extensions (enable via cPanel > Select PHP Version > Extensions)
+- zip (ZipArchive) - enables archive entry counting for .zip
+- Phar/PharData - enables archive entry counting for .tar/.tgz/.phar
+- mbstring (optional) - robust string handling
+ - sodium (optional) - stronger hashing/utilities if you extend toolset
+ - iconv (optional) - encoding conversions
+
+Shared hosting security settings
+- For the web UI, we recommend disabling dangerous functions in .user.ini:
+  disable_functions = exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec
+- For CLI scans over SSH, these restrictions typically don’t apply. Prefer SSH for scans.
+ - expose_php = Off
+ - session.use_strict_mode = 1
+ - session.cookie_httponly = 1
+
+Apache modules (if you control Apache)
+- mod_rewrite - enforces public/.htaccess rules to hide config/storage
+- mod_headers - sets security headers
+ - mod_security (optional, WAF) - may reduce attacks but can cause false positives; coordinate with host
+
+Optional CLI utilities (if you have shell access; not required by the app)
+- zip/unzip, tar, gzip - manual archive inspection
+- grep/find - ad-hoc investigation
+- crontab -l - inspect scheduled tasks
+ - sendmail/postfix (optional) - for email alerts from cron jobs
+ - diff/rsync - manual snapshotting
+
+How to verify on the server (SSH)
+- PHP version: php -v
+- Loaded extensions: php -m
+- ZipArchive availability: php -r "echo class_exists('ZipArchive') ? 'yes' : 'no', PHP_EOL;"
+- Phar enabled: php -r "echo class_exists('Phar') ? 'yes' : 'no', PHP_EOL;"
+
+Note for Crazy Domains/cPanel
+- Use cPanel > Select PHP Version to switch PHP version and toggle extensions (zip, mbstring, etc.).
+- Some hosts disable Phar; archive entry counts for tar/tgz/phar will be skipped if unavailable.
+- If mod_rewrite is not active, .htaccess rules may not apply. Contact support if needed.
+
+ Suggested cron jobs (run at off-peak hours)
+ - Baseline once after clean-up: php /path/to/infection-buster/bin/tracker.php --init --path=/home/USER/public_html --index=/home/USER/public_html/infection-buster/storage/reports/tracker-index.json --extensions=*
+ - Daily diff and alert: php /path/to/infection-buster/bin/tracker.php --diff --path=/home/USER/public_html --index=/home/USER/public_html/infection-buster/storage/reports/tracker-index.json --report=/home/USER/public_html/infection-buster/storage/reports/tracker-diff-$(date +\%F).json --extensions=*
+ - Weekly hotspot check: php /path/to/infection-buster/bin/forensics.php --path=/home/USER/public_html --hotspots --hotspot-threshold=500 --report=/home/USER/public_html/infection-buster/storage/reports/hotspots-$(date +\%F).json
+ Replace /home/USER with your actual home path from `pwd` after SSH login.

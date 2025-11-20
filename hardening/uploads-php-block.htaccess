@@ -1,0 +1,16 @@
+# Block PHP execution in user-upload directories
+# Place this .htaccess into folders like: uploads, images, media, wp-content/uploads
+
+<FilesMatch "\.(php|php\d+|phtml|phar)$">
+  Require all denied
+</FilesMatch>
+
+# Alternatively, strip PHP handlers completely
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+
+<IfModule mod_mime.c>
+  RemoveHandler .php .phtml .php5 .php7 .php8
+  RemoveType .php .phtml .php5 .php7 .php8
+</IfModule>

@@ -1,0 +1,23 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Block access to sensitive directories if someone tries to traverse here
+RewriteRule ^(config|storage|signatures|src|bin|vendor)/ - [R=404,L]
+</IfModule>
+
+# Block direct access to JSON, log, and PHP source in this directory
+
+<FilesMatch "\.(json|log|lock|phar|inc)$">
+Require all denied
+</FilesMatch>
+
+# Security headers (best-effort; may be ignored on shared hosting)
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-XSS-Protection "1; mode=block"
+  Header always set Referrer-Policy "no-referrer-when-downgrade"
+  Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'"
+</IfModule>

@@ -1,0 +1,14 @@
+# Infection Buster .gitignore
+storage/quarantine/
+storage/logs/
+storage/reports/
+vendor/
+*.zip
+*.tgz
+*.tar.gz
+.env
+.DS_Store
+node_modules/
+.idea/
+*.bak
+*.swp
